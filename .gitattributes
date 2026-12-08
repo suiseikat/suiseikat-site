@@ -1,0 +1,3 @@
+# Preserve supplied source and vendored runtime bytes (integrity checks use SHA-256).
+public/landing-pages/complete-shelf-v2.html -text
+public/vendor/three-r165/** -text

@@ -39,6 +39,17 @@ export type GuestbookMessage = {
   author: Pick<PublicUser, "username" | "tier" | "level" | "avatarUrl"> | null;
   reactions: ReactionCounts;
   myReactions: ReactionType[];
+  replyCount: number;
+};
+
+export type MessageReply = {
+  id: string; messageId: string; userId: string | null; name: string; content: string;
+  replyToId: string | null; replyToName: string | null; createdAt: string;
+  avatarUrl: string | null; tier: UserTier; level: number; canDelete: boolean;
+};
+export type SiteNotification = {
+  id: string; messageId: string; replyId: string; actor: string; avatarUrl: string | null;
+  content: string; messagePreview: string; createdAt: string; readAt: string | null; href: string;
 };
 
 export type Achievement = {
@@ -57,6 +68,20 @@ export type PublicProfile = PublicUser & {
 
 export const LEVEL_THRESHOLDS = [0, 25, 60, 110, 180, 270, 380, 510, 660, 850] as const;
 export const DAILY_CHECKIN_XP = 5;
+export const MESSAGE_POST_XP = 10;
+export const MESSAGE_REPLY_XP = 3;
+export const MESSAGE_DAILY_REWARD_LIMIT = 5;
+export type CommunityRewardStatus = { day: string; limit: number; posts: number; replies: number };
+export type MessageXpReward = { xpGained: number; replayed: boolean; rewards: CommunityRewardStatus };
+export function discussionRewardNotice(kind: "post" | "reply", reward?: MessageXpReward) {
+  const label = kind === "post" ? "留言" : "回复", success = `${label}已发布。`;
+  if (!reward) return success;
+  if (reward.xpGained > 0) return `${label}已发布，经验 +${reward.xpGained}。`;
+  if (reward.replayed) return `${label}已发布，经验奖励已结算。`;
+  const used = kind === "post" ? reward.rewards.posts : reward.rewards.replies;
+  return used >= reward.rewards.limit ? `${label}已发布，今日${label}经验奖励已达 ${reward.rewards.limit} 次上限。` : success;
+}
+
 
 export function levelFromXp(xp: number) {
   let level = 1;

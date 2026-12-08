@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { CalendarDays, Camera, MessageCircle, Orbit } from "lucide-react";
 import { MemberBadge } from "@/components/member-badge";
 import { ProfileEditor } from "@/components/profile-editor";
+import { CloudBookshelf } from "@/components/cloud-bookshelf";
 import { useFeedback } from "@/lib/notifications";
 import { LEVEL_THRESHOLDS, nextLevelXp, type PublicProfile, type Viewer } from "@/lib/community-types";
 
@@ -40,5 +41,6 @@ export default function ProfilePage() {
     <header className="profile-hero"><div className={`profile-orbit${profile.avatarUrl ? " has-avatar" : ""}`}>{profile.avatarUrl ? <img src={profile.avatarUrl} alt={`${profile.displayName} 的头像`} /> : <Orbit />}{viewer?.id === profile.id && <label className="profile-avatar-edit" title="更换头像"><Camera /><input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadAvatar} /></label>}</div><div><span>MEMBER PROFILE / ORBIT</span><h1>{profile.displayName}</h1><small className="profile-username">@{profile.username}</small><MemberBadge tier={profile.tier} level={profile.level} /><p className="profile-bio">{profile.bio || "这个人还没有留下个性签名。"}</p>{avatarStatus && <p className="profile-avatar-status">{avatarStatus}</p>}</div></header>
     <section className="profile-grid"><article className="profile-xp-card"><span>EXPERIENCE</span><strong>{profile.xp}<small> XP</small></strong><div className="xp-meter"><div><span>LV.{profile.level}</span><b>{profile.level >= 10 ? "MAX LEVEL" : `${next - profile.xp} XP TO NEXT`}</b></div><i><span style={{ width: `${progress}%` }} /></i></div></article><article className="profile-stat"><MessageCircle /><span>留言</span><strong>{profile.messageCount}</strong></article><article className="profile-stat"><CalendarDays /><span>连续签到</span><strong>{profile.streak}<small> DAYS</small></strong></article></section>
     <section className="achievement-section"><header><span>ACHIEVEMENT ARCHIVE</span><h2>成就轨迹</h2></header><div className="achievement-grid">{profile.achievements.length ? profile.achievements.map((a) => <article key={a.code}><b>{a.icon}</b><div><strong>{a.title}</strong><p>{a.description}</p><time>{new Date(a.earnedAt).toLocaleDateString("zh-CN")}</time></div></article>) : <div className="empty-achievement">第一枚徽章正在等待被点亮。</div>}</div></section>
+    {viewer?.id === profile.id && <CloudBookshelf key={viewer.id} compact />}
   </main>;
 }

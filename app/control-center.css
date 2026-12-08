@@ -1,0 +1,104 @@
+/* Nested geometry follows the same rhythm: panel 28, cards 18, controls 12. */
+html[data-glass] body.nebula-redesign :is(.settings-sheet.settings-sheet,.inbox-sheet.inbox-sheet){
+  --panel-radius:28px;--panel-card-radius:18px;--panel-control-radius:12px;
+  position:fixed!important;inset:12px 12px 12px auto!important;
+  width:min(460px,calc(100vw - 24px))!important;max-width:none!important;
+  height:calc(100dvh - 24px)!important;max-height:calc(100dvh - 24px)!important;
+  padding:0!important;gap:0!important;overflow:hidden!important;display:flex;flex-direction:column;
+  border:1px solid var(--optical-line,var(--surface-line))!important;border-radius:var(--panel-radius)!important;
+  background:color-mix(in srgb,var(--panel) 88%,transparent)!important;
+  color:var(--foreground);backdrop-filter:blur(26px) saturate(1.16)!important;
+  -webkit-backdrop-filter:blur(26px) saturate(1.16)!important;
+  box-shadow:inset 0 1px 1px #ffffff38,0 24px 80px #0003!important;z-index:101!important;
+}
+html[data-glass="frosted"] body.nebula-redesign :is(.settings-sheet.settings-sheet,.inbox-sheet.inbox-sheet){--panel-radius:0px;--panel-card-radius:0px;--panel-control-radius:0px;box-shadow:0 20px 70px #0002!important}
+html[data-glass="liquid"][data-refraction="svg"] body.nebula-redesign :is(.settings-sheet.settings-sheet,.inbox-sheet.inbox-sheet){backdrop-filter:var(--optical-filter) blur(12px)!important;-webkit-backdrop-filter:var(--optical-filter) blur(12px)!important}
+html[data-glass] body.nebula-redesign .settings-header{padding:26px 26px 24px!important;border-bottom:1px solid var(--border);flex-shrink:0;gap:7px;text-align:left}
+.settings-heading-line{display:flex;align-items:center;gap:10px;margin-bottom:12px}.settings-heading-line>small{font-size:9px;letter-spacing:.14em;color:var(--muted-foreground)}
+html[data-glass] body.nebula-redesign .settings-symbol{width:36px;height:36px;margin:0;border-radius:var(--panel-control-radius);border:1px solid var(--border);background:#ffffff09;box-shadow:none}
+html[data-glass] body.nebula-redesign .settings-title{font-size:27px!important;font-weight:550;line-height:1.25;letter-spacing:-.04em;margin:0!important}
+.settings-header [data-slot=sheet-description]{font-size:12px;line-height:1.8;color:var(--muted-foreground)}
+.settings-heading-line .panel-close{margin-left:auto}
+body.nebula-redesign .panel-close{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border:1px solid var(--border);background:transparent;color:inherit;border-radius:var(--panel-control-radius,12px);cursor:pointer}
+html[data-glass] body.nebula-redesign .settings-body{display:flex;flex-direction:column;gap:14px;padding:22px 22px max(26px,env(safe-area-inset-bottom))!important;overflow:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--foreground) 20%,transparent) transparent}
+.settings-section-label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 3px 0;font-size:11px;font-weight:600;color:var(--muted-foreground)}.settings-section-label>span{font-size:8px;letter-spacing:.12em;font-weight:400}
+html[data-glass] body.nebula-redesign .settings-body .setting-row{padding:20px!important;margin:0!important;min-width:0;gap:16px;border:1px solid var(--border)!important;border-radius:var(--panel-card-radius)!important;background:#ffffff04!important;box-shadow:none!important}
+.settings-body .setting-row>div{min-width:0}.settings-body .setting-row>div>:is(label,span){display:block;font-size:14px!important;font-weight:550;line-height:1.5;margin-bottom:5px!important}
+html[data-glass] body.nebula-redesign .settings-body .setting-row p{margin:0!important;font-size:12px!important;line-height:1.8!important;overflow-wrap:anywhere;color:var(--muted-foreground)}
+.settings-body .theme-setting{flex-wrap:wrap}.settings-body .theme-setting>div:first-child{flex:1;min-width:130px}
+html[data-glass] body.nebula-redesign .settings-body .theme-setting .orbit-glide-trigger{min-height:43px;min-width:144px;border-radius:var(--panel-control-radius)!important;font-size:12px;padding:10px 13px;background:var(--background);gap:8px}
+html[data-glass] body.nebula-redesign .settings-body :is(.material-options,.wallpaper-options){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;min-width:0;margin-top:2px}
+html[data-glass] body.nebula-redesign .settings-body :is(.material-options,.wallpaper-options)>button{padding:15px 13px!important;min-width:0;min-height:100px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;text-align:left;font-size:12px;line-height:1.5;border:1px solid var(--border)!important;border-radius:var(--panel-control-radius)!important;background:#ffffff05!important;color:var(--foreground);box-shadow:none!important;overflow-wrap:anywhere}
+html[data-glass] body.nebula-redesign .settings-body :is(.material-options,.wallpaper-options)>button[aria-pressed=true]{border-color:color-mix(in srgb,var(--sakura) 70%,var(--foreground))!important;background:color-mix(in srgb,var(--sakura) 8%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sakura) 25%,transparent)!important}
+.settings-body .material-options i{width:26px;height:23px;flex:none;opacity:.8}.settings-body :is(.material-options,.wallpaper-options) small{font-size:9px!important;letter-spacing:.05em;line-height:1.5;color:var(--muted-foreground);margin:0!important;opacity:1}
+html[data-glass] body.nebula-redesign .settings-body .wallpaper-options>button{min-height:82px}
+html[data-glass] body.nebula-redesign .settings-body .mascot-setting-toggle{padding:9px 12px;min-height:38px;border:1px solid var(--border);border-radius:var(--panel-control-radius);font-size:11px;background:transparent;flex-shrink:0}
+html[data-glass] body.nebula-redesign .settings-body .account-panel{padding:22px!important;margin:0!important;border:1px solid var(--border)!important;border-radius:var(--panel-card-radius)!important;background:#ffffff04!important;box-shadow:none!important;min-width:0}
+html[data-glass] body.nebula-redesign .settings-body .account-identity{border:0!important;background:transparent!important;padding:0!important;gap:14px;min-width:0;align-items:center}
+.settings-body .account-identity>div{min-width:0}.settings-body .account-identity h3{font-size:23px!important;line-height:1.3;overflow-wrap:anywhere;margin:5px 0 9px!important}.settings-body .account-identity>div>small{font-size:8px!important;letter-spacing:.12em;line-height:1.6}
+html[data-glass] body.nebula-redesign .settings-body .account-avatar{width:52px;height:52px;min-width:52px;flex-shrink:0;border-radius:var(--panel-control-radius);overflow:hidden}.settings-body .account-avatar>img{object-fit:cover}
+.settings-body .xp-meter{margin:24px 0 20px}.settings-body .xp-meter>div{gap:12px;font-size:10px;line-height:1.6}.settings-body .xp-meter>i{margin-top:9px;height:4px;border-radius:3px;overflow:hidden}
+html[data-glass] body.nebula-redesign .settings-body .checkin-button{min-height:45px;font-size:12px;border-radius:var(--panel-control-radius)!important}
+.settings-body .account-links{margin-top:18px!important;padding-top:12px!important}.settings-body .account-links>a{padding:13px 4px!important;gap:10px;font-size:12px}.settings-body .account-links>a>span{font-size:8px;letter-spacing:.04em}.settings-body .account-links svg{width:17px;height:17px;flex:none}
+.settings-body .logout-button{padding:14px 0 0!important;font-size:11px;min-height:38px;margin-top:12px!important}
+.settings-inbox-link{display:flex;align-items:center;gap:12px;padding:18px 19px;border:1px solid var(--border);border-radius:var(--panel-card-radius);background:color-mix(in srgb,var(--sakura) 7%,transparent);text-decoration:none;color:inherit}.settings-inbox-link>span:not(.inbox-count){flex:1;min-width:0}.settings-inbox-link strong{display:block;font-size:14px;font-weight:550}.settings-inbox-link small{display:block;margin-top:4px;font-size:11px;color:var(--muted-foreground)}
+html[data-glass] body.nebula-redesign :is(.settings-button,.inbox-button){position:fixed!important;right:24px!important;width:52px!important;height:52px!important;min-width:52px;display:grid;place-items:center;padding:0;border:1px solid var(--optical-line,var(--border))!important;border-radius:50%!important;background:color-mix(in srgb,var(--panel) 82%,transparent)!important;color:var(--foreground)!important;backdrop-filter:blur(16px);box-shadow:inset 0 1px #ffffff30,0 5px 20px #0002!important;z-index:56;cursor:pointer}
+html[data-glass] body.nebula-redesign .settings-button{bottom:24px!important}
+html[data-glass] body.nebula-redesign .inbox-button{bottom:86px!important}
+html[data-glass="frosted"] body.nebula-redesign :is(.settings-button,.inbox-button){border-radius:0!important}
+.inbox-button>.inbox-count{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border:2px solid var(--background);font-size:9px}
+@media(max-width:520px){
+  html[data-glass] body.nebula-redesign :is(.settings-sheet.settings-sheet,.inbox-sheet.inbox-sheet){inset:8px 8px 8px auto!important;width:calc(100vw - 16px)!important;height:calc(100dvh - 16px)!important;max-height:calc(100dvh - 16px)!important;--panel-radius:24px}
+  html[data-glass="frosted"] body.nebula-redesign :is(.settings-sheet.settings-sheet,.inbox-sheet.inbox-sheet){--panel-radius:0px}
+  html[data-glass] body.nebula-redesign .settings-header{padding:22px!important}.settings-heading-line{margin-bottom:9px}
+  html[data-glass] body.nebula-redesign .settings-body{padding:18px 16px max(22px,env(safe-area-inset-bottom))!important;gap:12px}
+  html[data-glass] body.nebula-redesign .settings-body .setting-row{padding:18px!important}
+  .settings-body .theme-setting{flex-direction:column;align-items:stretch}.settings-body .theme-setting>div:first-child{min-width:0}
+  .settings-body .theme-setting .orbit-glide-trigger{width:100%!important;justify-content:space-between}
+  html[data-glass] body.nebula-redesign .settings-body :is(.material-options,.wallpaper-options)>button{padding:13px 11px!important;font-size:12px}
+  html[data-glass] body.nebula-redesign :is(.settings-button,.inbox-button){right:16px!important;width:48px!important;height:48px!important;min-width:48px}
+  html[data-glass] body.nebula-redesign .settings-button{bottom:max(16px,env(safe-area-inset-bottom))!important}
+  html[data-glass] body.nebula-redesign .inbox-button{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 58px)!important}
+}
+
+/* Quiet, translucent control center: let spacing group content instead of boxes. */
+html[data-glass] body.nebula-redesign .settings-sheet.settings-sheet{
+  background:color-mix(in srgb,var(--panel) 82%,transparent)!important;
+  border-color:color-mix(in srgb,var(--foreground) 13%,transparent)!important;
+  box-shadow:inset 0 1px 0 #ffffff26,0 24px 70px #0003!important;
+}
+html[data-glass] body.nebula-redesign .settings-header{border-bottom:0!important;padding-bottom:12px!important}
+html[data-glass] body.nebula-redesign .settings-symbol{border:0;background:color-mix(in srgb,var(--sakura) 9%,transparent)}
+html[data-glass] body.nebula-redesign .settings-body{gap:7px;padding-top:12px!important}
+html[data-glass] body.nebula-redesign .settings-body .setting-row{
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;padding:16px 5px!important;
+}
+html[data-glass] body.nebula-redesign .settings-body .account-panel{
+  padding:17px 5px!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+html[data-glass] body.nebula-redesign .settings-inbox-link{
+  border:0;background:color-mix(in srgb,var(--sakura) 7%,transparent);
+  padding:16px;border-radius:var(--panel-card-radius);transition:background .2s ease;
+}
+html[data-glass] body.nebula-redesign .settings-inbox-link:hover{background:color-mix(in srgb,var(--sakura) 13%,transparent)}
+html[data-glass] body.nebula-redesign .settings-body :is(.material-options,.wallpaper-options)>button{
+  border-color:transparent!important;background:color-mix(in srgb,var(--foreground) 4%,transparent)!important;
+}
+html[data-glass] body.nebula-redesign .settings-body :is(.material-options,.wallpaper-options)>button:hover{
+  background:color-mix(in srgb,var(--foreground) 8%,transparent)!important;
+}
+html[data-glass] body.nebula-redesign .settings-body :is(.material-options,.wallpaper-options)>button[aria-pressed=true]{
+  border-color:color-mix(in srgb,var(--sakura) 55%,var(--foreground))!important;
+  background:color-mix(in srgb,var(--sakura) 12%,transparent)!important;box-shadow:none!important;
+}
+html[data-glass] body.nebula-redesign .settings-body :is(button,a,input):focus-visible{
+  outline:2px solid var(--sakura);outline-offset:3px;
+}
+@media(max-width:520px){
+  html[data-glass] body.nebula-redesign .settings-header{padding:22px 22px 10px!important}
+  html[data-glass] body.nebula-redesign .settings-body{padding:12px 20px max(22px,env(safe-area-inset-bottom))!important;gap:6px}
+  html[data-glass] body.nebula-redesign .settings-body .setting-row{padding:15px 3px!important}
+}
+@media(prefers-reduced-motion:reduce){.settings-inbox-link{transition:none}}

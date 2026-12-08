@@ -1,0 +1,42 @@
+﻿import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { register } from 'node:module';
+register('./test-typescript-loader.mjs', import.meta.url);
+await mkdir('.tmp', {recursive:true});
+const dir=await mkdtemp(path.resolve('.tmp/companion-ai-'));
+Object.assign(process.env,{SITE_DATA_FILE:path.join(dir,'site.sqlite'),UPLOAD_DATA_DIR:path.join(dir,'uploads'),MESSAGE_DATA_FILE:path.join(dir,'no.json'),SITE_ADMIN_USERNAME:'',SITE_ADMIN_EMAIL:'',SITE_ADMIN_PASSWORD:''});
+const db=await import('../lib/community-db.ts'),sessions=await import('../lib/session.ts'),settings=await import('../app/api/companion-ai/settings/route.ts'),chat=await import('../app/api/companion-ai/chat/route.ts');
+const admin=db.createUser('admin-one','admin@example.test','test'),alice=db.createUser('alice-one','alice@example.test','test'),bob=db.createUser('bob-one','bob@example.test','test');
+db.db().prepare("UPDATE users SET role='admin' WHERE id=?").run(admin.id);
+const token=Object.fromEntries([admin,alice,bob].map(x=>[x.id,sessions.createSession(x.id).token]));
+function req(user,method='GET',body,origin='https://example.test'){return new Request('https://example.test/api/companion-ai',{method,headers:{origin,'content-type':'application/json',...(user?{cookie:`${sessions.SESSION_COOKIE}=${token[user.id]}`}:{})},...(body?{body:JSON.stringify(body)}:{})});}
+const config={provider:'deepseek',model:'deepseek-flash',apiKey:'test-key-not-a-real-secret'};
+assert.equal((await settings.GET(req(null))).status,401);
+assert.equal((await settings.PUT(req(alice,'PUT',{scope:'shared',...config}))).status,403);
+assert.equal((await settings.PUT(req(admin,'PUT',{scope:'shared',...config},'https://evil.test'))).status,400);
+assert.equal((await settings.PUT(req(admin,'PUT',{scope:'shared',...config}))).status,200);
+assert.equal((await settings.PUT(req(alice,'PUT',{scope:'personal',...config,apiKey:'alice-personal-key'}))).status,200);
+const a=await (await settings.GET(req(alice))).json(),b=await (await settings.GET(req(bob))).json();
+assert.equal(a.personal.configured,true);assert.equal(b.personal,null);assert.equal(b.sharedAvailable,true);assert.equal(b.shared,undefined);
+assert.equal(JSON.stringify(a).includes('key'),false);
+const row=db.db().prepare("SELECT encrypted FROM companion_ai_config WHERE owner=?").get(`user:${alice.id}`);assert.ok(!row.encrypted.includes('alice-personal-key'));
+assert.ok(!(await readFile(path.join(dir,'site.sqlite'))).includes(Buffer.from('alice-personal-key')));
+const realFetch=globalThis.fetch;let captured=[];
+globalThis.fetch=async(url,options)=>{captured.push({url,auth:options.headers.Authorization,body:JSON.parse(options.body)});return Response.json({choices:[{message:{content:'你好，我在这里。'}}]});};
+try {
+  const payload={source:'personal',messages:[{role:'user',content:'你好'}]};
+  assert.equal((await chat.POST(req(bob,'POST',payload))).status,400);
+  assert.equal((await chat.POST(req(alice,'POST',payload))).status,200);
+  assert.equal(captured[0].auth,'Bearer alice-personal-key');assert.equal(captured[0].url,'https://api.deepseek.com/chat/completions');
+  assert.equal((await chat.POST(req(alice,'POST',{...payload,source:'shared'}))).status,200);
+  assert.equal(captured[1].auth,'Bearer test-key-not-a-real-secret');
+  for(let i=1;i<20;i++) assert.equal((await chat.POST(req(alice,'POST',{...payload,source:'shared'}))).status,200);
+  assert.equal((await chat.POST(req(alice,'POST',{...payload,source:'shared'}))).status,429);
+  assert.equal((await chat.POST(req(bob,'POST',{...payload,source:'shared'}))).status,200);
+  assert.equal((await chat.POST(req(alice,'POST',{...payload,messages:[{role:'system',content:'x'}]}))).status,502);
+  assert.equal((await settings.DELETE(req(bob,'DELETE',{scope:'shared'}))).status,403);
+  assert.equal((await settings.DELETE(req(alice,'DELETE',{scope:'personal'}))).status,200);
+  assert.equal((await (await settings.GET(req(alice))).json()).personal,null);
+} finally {globalThis.fetch=realFetch;}
+console.log('companion AI: isolation, encryption, permissions, mock chat and shared quota passed');

@@ -1,8 +1,13 @@
 "use client";
+import { browserUuid } from "@/lib/browser-uuid";
 import { useFeedback } from "@/lib/notifications";
 
 import { ChangeEvent, DragEvent, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Download, ImagePlus, RotateCw, Trash2 } from "lucide-react";
+
+type SortMode = "name-asc" | "name-desc" | "manual";
+const filenameOrder = new Intl.Collator("zh-CN", { numeric: true, sensitivity: "base" });
+function sortImages(items: ImageItem[], mode: SortMode) { return mode === "manual" ? items : [...items].sort((a,b) => (mode === "name-desc" ? -1 : 1) * filenameOrder.compare(a.file.name,b.file.name)); }
 
 type Rotation = 0 | 90 | 180 | 270;
 type PageDirection = "auto" | "portrait" | "landscape";
@@ -76,6 +81,10 @@ function rasterize(item: ImageItem) {
 
 export function ImagePdfStudio() {
   const [items, setItems] = useState<ImageItem[]>([]);
+  const [sortMode, setSortMode] = useState<SortMode>("name-asc");
+  const sortRef = useRef<SortMode>("name-asc");
+  const changeSort = (mode: SortMode) => { sortRef.current = mode; setSortMode(mode); setItems(current => sortImages(current, mode)); };
+  const manualSort = () => { sortRef.current = "manual"; setSortMode("manual"); };
   const [direction, setDirection] = useState<PageDirection>("auto");
   const [format, setFormat] = useState<PageFormat>("a4");
   const [fit, setFit] = useState<FitMode>("contain");
@@ -93,20 +102,20 @@ export function ImagePdfStudio() {
       const url = URL.createObjectURL(file);
       urls.current.push(url);
       const size = await readImageSize(url);
-      return { id: crypto.randomUUID(), file, url, width: size.width, height: size.height, rotation: 0 as Rotation };
+      return { id: browserUuid(), file, url, width: size.width, height: size.height, rotation: 0 as Rotation };
     }));
-    setItems((current) => [...current, ...next]);
+    setItems((current) => sortImages([...current, ...next], sortRef.current));
     setStatus(`已加入 ${files.length} 张图片。拖动卡片或使用箭头调整顺序。`);
     event.target.value = "";
   };
 
-  const move = (index: number, offset: number) => setItems((current) => {
+  const move = (index: number, offset: number) => { manualSort(); setItems((current) => {
     const target = index + offset;
     if (target < 0 || target >= current.length) return current;
     const next = [...current];
     [next[index], next[target]] = [next[target], next[index]];
     return next;
-  });
+  }); };
 
   const rotate = (id: string) => setItems((current) => current.map((item) => item.id === id ? { ...item, rotation: ((item.rotation + 90) % 360) as Rotation } : item));
   const remove = (id: string) => setItems((current) => {
@@ -119,6 +128,7 @@ export function ImagePdfStudio() {
     event.preventDefault();
     const sourceId = draggedId.current;
     if (!sourceId || sourceId === targetId) return;
+    manualSort();
     setItems((current) => {
       const from = current.findIndex((item) => item.id === sourceId);
       const to = current.findIndex((item) => item.id === targetId);
@@ -189,6 +199,7 @@ export function ImagePdfStudio() {
         <label><span>图片适配</span><select value={fit} onChange={(event) => setFit(event.target.value as FitMode)}><option value="contain">完整显示</option><option value="cover">铺满裁切</option></select></label>
       </div>
 
+      <div className="pdf-toolbar" style={{gridTemplateColumns:"1fr"}}><label><span>图片顺序</span><select aria-label="图片排序" value={sortMode} onChange={event => changeSort(event.target.value as SortMode)}><option value="name-asc">文件名正序（1、2、10）</option><option value="name-desc">文件名倒序（10、2、1）</option><option value="manual">手动排序</option></select></label></div>
       {items.length ? <div className="pdf-image-list">
         {items.map((item, index) => <article className="pdf-image-card" key={item.id} draggable onDragStart={() => { draggedId.current = item.id; }} onDragOver={(event) => event.preventDefault()} onDrop={(event) => drop(event, item.id)}>
           <div className="pdf-image-preview"><img src={item.url} alt="" style={{ transform: `rotate(${item.rotation}deg)` }} /><b>{String(index + 1).padStart(2, "0")}</b></div>
@@ -200,7 +211,7 @@ export function ImagePdfStudio() {
             <button type="button" onClick={() => remove(item.id)} aria-label="移除图片"><Trash2 size={15} /></button>
           </div>
         </article>)}
-      </div> : <label className="pdf-empty"><ImagePlus size={28} /><strong>把图片放进来</strong><span>支持多选；加入后可拖动排序、逐张旋转。</span><input type="file" accept="image/*" multiple onChange={addFiles} /></label>}
+      </div> : <label className="pdf-empty"><ImagePlus size={28} /><strong>把图片放进来</strong><span>支持多选；默认按文件名正序；可切换倒序、拖动排序或逐张旋转。</span><input type="file" accept="image/*" multiple onChange={addFiles} /></label>}
 
       <div className="pdf-download-row"><p aria-live="polite">{status}</p><button type="button" onClick={createPdf} disabled={!items.length || working}><Download size={17} />{working ? "处理中…" : "DOWNLOAD PDF"}</button></div>
     </div>

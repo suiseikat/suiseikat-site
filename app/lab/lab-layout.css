@@ -1,0 +1,52 @@
+body.nebula-redesign .lab-primary-menu .lab-drive-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  padding: 12px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  color: inherit;
+  text-decoration: none;
+}
+
+.lab-drive-link svg { flex: none; }
+.lab-drive-link:hover svg { color: var(--sakura); }
+
+.lab-tool-status {
+  min-height: 6rem;
+  padding: 20px 0;
+  color: var(--muted-foreground);
+}
+
+.lab-directory-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: clamp(22px, 5vw, 48px) 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--site-radius);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.lab-directory-empty p { margin: 0; }
+.lab-directory-empty button {
+  min-height: 42px;
+  padding: 7px 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--site-control-radius);
+  background: transparent;
+  color: var(--foreground);
+}
+.lab-directory-empty button:hover { background: color-mix(in srgb, var(--foreground) 8%, transparent); }
+
+@media (max-width: 900px) {
+  body.nebula-redesign .lab-shell .lab-layout { grid-template-columns: minmax(0, 1fr); }
+  body.nebula-redesign .lab-shell .lab-primary-menu .lab-drive-link { grid-column: 1 / -1; }
+}
+
+@media (max-width: 480px) {
+  body.nebula-redesign .lab-shell .lab-primary-menu.lab-index button:last-of-type { grid-column: auto; }
+}

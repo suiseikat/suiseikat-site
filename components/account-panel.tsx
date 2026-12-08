@@ -3,7 +3,7 @@ import { useFeedback } from "@/lib/notifications";
 
 import { ChangeEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Award, CalendarCheck, Camera, Film, LogOut, ShieldCheck, Trophy, UserRound } from "lucide-react";
+import { Award, BookOpen, CalendarCheck, Camera, Film, LogOut, ShieldCheck, Trophy, UserRound } from "lucide-react";
 import { MemberBadge } from "@/components/member-badge";
 import { LEVEL_THRESHOLDS, nextLevelXp, type Viewer } from "@/lib/community-types";
 
@@ -80,6 +80,7 @@ export function AccountPanel({ onNavigate }: { onNavigate?: () => void } = {}) {
     <div className="xp-meter"><div><span>EXPERIENCE</span><b>{viewer.xp} / {viewer.level >= 10 ? "MAX" : next} XP</b></div><i><span style={{ width: `${progress}%` }} /></i></div>
     <div className="checkin-stage">{xpBurst && <span className="xp-burst" key={xpBurst.key}>{xpBurst.text}</span>}<button className="checkin-button" type="button" disabled={busy || viewer.checkedInToday} onClick={checkIn}><CalendarCheck size={17} />{viewer.checkedInToday ? `已签到 · 连续 ${viewer.streak} 天` : "今日签到"}</button></div>
     <nav className="account-links">
+      <Link href="/bookshelf" onClick={onNavigate}><BookOpen />我的书架<span>READING →</span></Link>
       <Link href={`/u/${encodeURIComponent(viewer.username)}`}><Award />个人主页<span>PROFILE →</span></Link>
       <Link href="/leaderboard"><Trophy />本周排行榜<span>RANKING →</span></Link>
       {viewer.tier === "svip" && !viewer.disabled && <Link href="/media" onClick={onNavigate}><Film />影视<span>SVIP CINEMA →</span></Link>}

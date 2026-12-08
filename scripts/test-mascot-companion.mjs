@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { register } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import sharp from 'sharp';
+register('./test-typescript-loader.mjs',import.meta.url);
+const companion=await import('../lib/mascot-companion.ts');
+const id='11111111-1111-1111-1111-111111111111',second='22222222-2222-2222-2222-222222222222';
+assert.equal(companion.parseRecentReading(null),null);
+assert.equal(companion.parseRecentReading('{bad'),null);
+assert.equal(companion.parseRecentReading(JSON.stringify({id:'javascript:alert(1)',title:'book',at:Date.now()})),null);
+assert.equal(companion.parseRecentReading(JSON.stringify({id,title:'book',at:Date.now()+100000})),null);
+assert.equal(companion.parseRecentReading(JSON.stringify({id,title:'book',at:Date.now()})).id,id);
+assert.equal(companion.pickCompanionNovel([]),null);
+const novels=[{id,title:'A',featured:true},{id:second,title:'B'}];
+assert.equal(companion.pickCompanionNovel(novels,undefined,()=>0).id,id);
+assert.equal(companion.pickCompanionNovel(novels,id,()=>0).id,second);
+assert.equal(companion.pickCompanionNovel([{id:'unsafe',title:'no'}]),null);
+assert.match(companion.companionGreeting(8),/早上/);
+assert.match(companion.companionGreeting(14),/午后/);
+assert.match(companion.companionGreeting(20),/晚上/);
+assert.match(companion.companionGreeting(2),/夜深/);
+const image=await sharp('public/mascot-companion-v2.webp').metadata();
+assert.equal(image.hasAlpha,true);assert.ok(image.width<=384);
+for (const variant of ['happy','shy','reading']) {
+  const file=await sharp(`public/mascot-companion-${variant}.webp`).metadata();
+  assert.equal(file.hasAlpha,true);assert.equal(file.width,384);assert.equal(file.height,480);
+}
+const css=await readFile('app/companion.css','utf8');
+assert.ok(css.includes('prefers-reduced-motion'));assert.ok(!css.includes('infinite'));
+assert.ok(css.includes('body:has(.novel-reader'));
+console.log('PASS: safe local reading metadata, greetings, recommendation selection, transparent optimized sprite, finite/reduced-motion animations and reader suppression');

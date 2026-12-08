@@ -1,0 +1,10 @@
+﻿/* Airy surfaces outside the homepage: softly separated by tint and spacing. */
+html[data-theme=light][data-glass=liquid] body.nebula-redesign :is(.lab-content,.lab-primary-menu,.message-item,.message-form,.message-login-gate,.profile-grid>article,.achievement-grid article,.cloud-book-card,.reading-stat-grid article,.cloud-library-empty){background:rgba(246,249,255,.48)!important;border-color:rgba(255,255,255,.15)!important;box-shadow:0 12px 36px #344e6818,inset 0 1px #ffffff38!important}
+html[data-theme=dark][data-glass=liquid] body.nebula-redesign :is(.lab-content,.lab-primary-menu,.message-item,.message-form,.message-login-gate,.profile-grid>article,.achievement-grid article,.cloud-book-card,.reading-stat-grid article,.cloud-library-empty){background:rgba(20,25,37,.52)!important;border-color:rgba(231,240,255,.1)!important;box-shadow:0 12px 36px #080b1529,inset 0 1px #ffffff20!important}
+html[data-glass=liquid] body.nebula-redesign .lab-content :is(.directory-card,.course-card){background:color-mix(in srgb,var(--foreground) 5%,transparent)!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+html[data-glass=liquid] body.nebula-redesign .lab-content :is(.directory-card,.course-card):hover{background:color-mix(in srgb,var(--foreground) 10%,transparent)!important}
+html[data-glass=frosted] body.nebula-redesign :is(.lab-content,.lab-primary-menu,.message-item,.message-form,.message-login-gate,.profile-grid>article,.achievement-grid article,.cloud-book-card,.reading-stat-grid article,.cloud-library-empty){border-color:color-mix(in srgb,var(--foreground) 10%,transparent)!important;box-shadow:none!important}
+body.nebula-redesign .lab-primary-menu button.is-active{background:#d8ecfa;color:#26465f}
+html[data-theme=dark] body.nebula-redesign .lab-primary-menu button.is-active{background:#48637e;color:#fff}
+/* Keep focus and chosen options legible without a stack of decorative borders. */
+body.nebula-redesign :is(.lab-content,.guestbook-shell,.cloud-library-page,.profile-page) :is(a,button,input,textarea,select):focus-visible{outline:2px solid var(--sakura,#df6a9c);outline-offset:3px}

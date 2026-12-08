@@ -39,43 +39,55 @@ export function SakuraCanvas() {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
     const syncTheme = () => {
-      const stored = localStorage.getItem("suieikat-theme") ?? "system";
+      let stored = "system";
+      try { stored = localStorage.getItem("suieikat-theme") ?? "system"; } catch { /* Optional storage. */ }
       const dark = stored === "dark" || (stored === "system" && colorScheme.matches);
       document.documentElement.dataset.theme = dark ? "dark" : "light";
       document.documentElement.style.colorScheme = dark ? "dark" : "light";
     };
     let width = 0;
     let height = 0;
-    let petals: Petal[] = [];
-    let frame = 0;
+    const petals: Petal[] = [];
+    let phase = 0;
     let animationFrame = 0;
     let previousTime = 0;
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.floor(width * ratio);
-      canvas.height = Math.floor(height * ratio);
+      const nextWidth = window.innerWidth;
+      const nextHeight = window.innerHeight;
+      const pixelWidth = Math.floor(nextWidth * ratio);
+      const pixelHeight = Math.floor(nextHeight * ratio);
+      if (width === nextWidth && height === nextHeight && canvas.width === pixelWidth && canvas.height === pixelHeight) return;
+      if (width > 0 && height > 0) {
+        for (const petal of petals) {
+          petal.x *= nextWidth / width;
+          petal.y *= nextHeight / height;
+        }
+      }
+      width = nextWidth;
+      height = nextHeight;
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       const count = Math.max(12, Math.min(28, Math.round(width / 65)));
-      petals = Array.from({ length: count }, (_, index) => createPetal(width, height, index < count));
+      petals.length = Math.min(petals.length, count);
+      while (petals.length < count) petals.push(createPetal(width, height, true));
     };
 
-    const drawPetal = (petal: Petal, color: string) => {
+    const shape = new Path2D();
+    shape.moveTo(0, -9);
+    shape.bezierCurveTo(8, -8, 10, -1, 0, 9);
+    shape.bezierCurveTo(-10, -1, -8, -8, 0, -9);
+    const drawPetal = (petal: Petal) => {
       context.save();
       context.translate(petal.x, petal.y);
       context.rotate(petal.rotation);
       context.scale(petal.size / 12, petal.size / 12);
       context.globalAlpha = petal.opacity;
-      context.fillStyle = color;
-      context.beginPath();
-      context.moveTo(0, -9);
-      context.bezierCurveTo(8, -8, 10, -1, 0, 9);
-      context.bezierCurveTo(-10, -1, -8, -8, 0, -9);
-      context.fill();
+      context.fill(shape);
       context.restore();
     };
 
@@ -84,37 +96,46 @@ export function SakuraCanvas() {
       if (document.hidden || reducedMotion.matches) return;
       const step = previousTime ? Math.min((time - previousTime) / (1000 / 60), 2) : 1;
       previousTime = time;
-      context.clearRect(0, 0, width, height);
-      const dark = document.documentElement.dataset.theme === "dark";
-      const color = dark ? "#dc5f91" : "#f3a8c3";
+      // Clear every old footprint first so overlapping petals don't erase each other.
       for (const petal of petals) {
-        if (!reducedMotion.matches) {
-          petal.y += petal.speed * step;
-          petal.x += Math.sin(frame * 0.012 + petal.phase) * petal.sway * step;
-          petal.rotation += petal.spin * step;
-          if (petal.y > height + 28 || petal.x < -40 || petal.x > width + 40) {
-            Object.assign(petal, createPetal(width, height));
-          }
-        }
-        drawPetal(petal, color);
+        const padding = Math.ceil(petal.size) + 2;
+        context.clearRect(Math.floor(petal.x) - padding, Math.floor(petal.y) - padding, padding * 2 + 1, padding * 2 + 1);
       }
-      frame += step;
+      context.fillStyle = document.documentElement.dataset.theme === "dark" ? "#dc5f91" : "#f3a8c3";
+      for (const petal of petals) {
+        petal.y += petal.speed * step;
+        petal.x += Math.sin(phase * 0.012 + petal.phase) * petal.sway * step;
+        petal.rotation += petal.spin * step;
+        if (petal.y > height + 28 || petal.x < -40 || petal.x > width + 40) {
+          Object.assign(petal, createPetal(width, height));
+        }
+        drawPetal(petal);
+      }
+      phase += step;
       animationFrame = window.requestAnimationFrame(render);
     };
     const resume = () => {
-      window.cancelAnimationFrame(animationFrame);
-      previousTime = 0;
-      animationFrame = window.requestAnimationFrame(render);
+      // Some routes hide the canvas with CSS. Its resize observer stops the loop there too.
+      if (document.hidden || reducedMotion.matches || !canvas.getClientRects().length) {
+        window.cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+        previousTime = 0;
+      } else if (!animationFrame) {
+        animationFrame = window.requestAnimationFrame(render);
+      }
     };
 
     syncTheme();
     resize();
     resume();
+    const observer = new ResizeObserver(resume);
+    observer.observe(canvas);
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", resume);
     reducedMotion.addEventListener("change", resume);
     colorScheme.addEventListener("change", syncTheme);
     return () => {
+      observer.disconnect();
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", resume);
       reducedMotion.removeEventListener("change", resume);

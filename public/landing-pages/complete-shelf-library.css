@@ -1,0 +1,53 @@
+/* Host-only editorial presentation; the canonical document remains unmodified. */
+:root{--serif:"Iowan Old Style","Noto Serif SC",Georgia,serif;--mono:Inter,system-ui,sans-serif}
+.detail-panel{display:none!important}
+.editorial-header{padding-right:180px}
+.editorial-identity strong{font-size:clamp(24px,3vw,46px);letter-spacing:.02em}
+.editorial-identity span{letter-spacing:.08em}
+.selection__title{font-size:clamp(26px,3.8vw,62px);line-height:1.2;letter-spacing:-.035em;max-width:min(52vw,720px);text-wrap:balance}
+.selection__note{font-family:var(--mono)}
+.markers{max-width:min(48vw,680px);overflow-x:auto;scrollbar-width:none}
+.markers::-webkit-scrollbar{display:none}
+.marker{flex-shrink:0}
+#inspect{white-space:nowrap;flex-shrink:0;min-width:96px;height:40px}
+@media(max-width:819px){.editorial-header{padding-right:110px}.editorial-index{display:none}.selection__title{max-width:78vw;font-size:clamp(24px,6.5vw,40px)}.selection__note{font-size:12px}.markers{max-width:75vw}.editorial-identity span{font-size:10px}.detail-panel{overflow-y:auto;max-height:50vh}.library-read-action{margin-top:16px}}
+@media(max-width:560px){.browse-ui{grid-template-columns:minmax(0,1fr);gap:8px;bottom:max(68px,env(safe-area-inset-bottom))}.selection{grid-column:1;gap:10px}.selection__title{max-width:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:24px}.browse-actions{grid-column:1;justify-content:center;gap:8px;min-width:0;align-self:center}.index-nav{grid-column:1;justify-items:center;min-width:0;padding-bottom:0}.markers{max-width:calc(100vw - 120px);justify-content:flex-start}.editorial-identity strong{font-size:24px}.editorial-identity span{max-width:220px}.detail-title{font-size:30px;line-height:1.15;letter-spacing:-.02em}.detail-deck{font-size:14px}.detail-panel{bottom:68px;max-height:42vh}}
+@media(max-width:819px){.detail-panel{left:12px;right:12px;bottom:68px;padding:20px;border:1px solid var(--rule);border-radius:16px;background:color-mix(in srgb,var(--paper) 96%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);max-height:40vh}.close-button{right:10px;top:10px}.detail-title{padding-right:36px}.detail-controls{gap:12px}.library-read-action{position:sticky;bottom:0;background:var(--paper)}}
+
+/* Integrated book information: only the synopsis scrolls; actions stay visible. */
+.detail-panel{display:flex;flex-direction:column;height:min(76vh,760px);max-height:none;overflow:hidden;gap:18px;padding:40px 4px 4px;scrollbar-width:none}
+.detail-panel::-webkit-scrollbar,#detail-deck::-webkit-scrollbar{display:none;width:0;height:0}
+.detail-panel>.eyebrow{display:none}
+.close-button{top:0;right:0}
+.library-book-info{display:flex;flex-direction:column;flex:1;min-height:0;gap:16px}
+.detail-title{flex:none;padding-right:48px;margin:0;font-size:clamp(30px,3.4vw,58px);line-height:1.12;letter-spacing:-.035em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.meta-list{display:grid;grid-template-columns:1fr 1fr;flex:none;gap:16px;padding:0;margin:0;border:0}
+.meta-list dt{margin-bottom:5px;font-size:11px}
+.meta-list dd{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.library-description{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px}
+.library-description-label{flex:none;color:var(--ink-soft);font:500 11px/1.4 var(--mono);letter-spacing:.1em}
+#detail-deck{flex:1;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;margin:0;padding-right:4px;font-size:16px;line-height:1.85;white-space:pre-line;overflow-wrap:anywhere;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+#detail-deck:focus-visible{outline:1px solid var(--rule);outline-offset:3px}
+.library-preview-controls{flex:none;border-top:1px solid var(--rule);padding-top:12px}
+.library-preview-controls .page-navigation{margin:0;padding:0 0 10px;border:0}
+.library-preview-controls .detail-controls{margin:0;padding:0;gap:12px}
+.library-book-actions{display:grid;grid-template-columns:1fr 1fr;flex:none;gap:12px;padding-top:4px}
+.library-read-action,.library-download-action{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;padding:12px 16px;margin:0;border:1px solid var(--rule);border-radius:8px;color:var(--ink);font:600 14px/1.4 var(--mono);text-decoration:none;white-space:nowrap;cursor:pointer;position:static}
+.library-read-action{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.library-download-action{background:transparent}
+.library-read-action:hover,.library-download-action:hover{background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.library-read-action:disabled,.library-download-action[aria-disabled="true"]{opacity:.4;cursor:not-allowed;pointer-events:none}
+.library-read-action:focus-visible,.library-download-action:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media(max-width:819px){
+  .detail-panel{top:auto;left:12px;right:12px;bottom:68px;width:auto;height:min(48svh,480px);max-height:none;padding:18px;gap:12px}
+  .close-button{right:10px;top:10px;width:36px;height:36px}
+  .library-book-info{gap:10px}.detail-title{font-size:26px;padding-right:40px;-webkit-line-clamp:2}
+  #detail-deck{font-size:14px;line-height:1.75}.meta-list dd{font-size:12px}.meta-list dt{font-size:10px;margin-bottom:3px}
+  .library-description{gap:6px}.library-preview-controls{padding-top:8px}
+  .library-preview-controls .detail-controls .microcopy{display:none}
+  .library-preview-controls .page-navigation{padding-bottom:5px}.library-preview-controls .page-button{width:30px;height:30px}
+  .library-preview-controls .detail-buttons{width:100%;justify-content:flex-end;gap:12px}
+  .library-preview-controls .text-button{font-size:10px;min-height:28px;padding:0 10px}
+  .library-book-actions{gap:10px}.library-read-action,.library-download-action{min-height:42px;padding:10px;font-size:13px;position:static}
+}
+@media(max-height:580px){.detail-panel{height:78svh;bottom:16px;gap:8px}.library-book-info{gap:8px}.detail-title{font-size:24px;-webkit-line-clamp:2}.library-preview-controls .detail-controls{display:none}}

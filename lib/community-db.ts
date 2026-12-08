@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { randomBytes, scryptSync } from "node:crypto";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { ACHIEVEMENTS, DAILY_CHECKIN_XP, levelFromXp, type Achievement, type GuestbookMessage, type PublicProfile, type PublicUser, type ReactionCounts, type ReactionType, type UserRole, type UserTier, type Viewer } from "@/lib/community-types";
+import { ACHIEVEMENTS, DAILY_CHECKIN_XP, MESSAGE_POST_XP, MESSAGE_REPLY_XP, MESSAGE_DAILY_REWARD_LIMIT, levelFromXp, type CommunityRewardStatus, type MessageXpReward, type Achievement, type GuestbookMessage, type PublicProfile, type PublicUser, type ReactionCounts, type ReactionType, type UserRole, type UserTier, type Viewer } from "@/lib/community-types";
 
 const databaseFile = process.env.SITE_DATA_FILE ?? path.join(process.cwd(), "data", "site.sqlite");
 export const uploadDirectory = process.env.UPLOAD_DATA_DIR ?? path.join(path.dirname(databaseFile), "uploads");
@@ -62,6 +62,28 @@ function initializeDatabase() {
     );
     CREATE INDEX IF NOT EXISTS idx_messages_visible ON messages(pinned, created_at) WHERE deleted_at IS NULL;
     CREATE INDEX IF NOT EXISTS idx_messages_user_id ON messages(user_id);
+    CREATE TABLE IF NOT EXISTS message_replies (
+      id TEXT PRIMARY KEY,
+      message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+      user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      reply_to_id TEXT REFERENCES message_replies(id) ON DELETE SET NULL,
+      content TEXT NOT NULL,
+      client_id TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      deleted_at TEXT,
+      UNIQUE(user_id,client_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_replies_thread ON message_replies(message_id,created_at,id) WHERE deleted_at IS NULL;
+    CREATE INDEX IF NOT EXISTS idx_replies_author ON message_replies(user_id,created_at);
+    CREATE TABLE IF NOT EXISTS site_notifications (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      reply_id TEXT NOT NULL REFERENCES message_replies(id) ON DELETE CASCADE,
+      created_at TEXT NOT NULL,
+      read_at TEXT,
+      UNIQUE(user_id,reply_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_notifications_inbox ON site_notifications(user_id,created_at DESC,id);
     CREATE TABLE IF NOT EXISTS reactions (
       message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
       actor_key TEXT NOT NULL,
@@ -118,6 +140,28 @@ function initializeDatabase() {
       deleted_at TEXT
     );
     CREATE INDEX IF NOT EXISTS idx_novels_visible ON novels(featured, created_at) WHERE deleted_at IS NULL;
+    CREATE TABLE IF NOT EXISTS user_library (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      novel_id TEXT NOT NULL REFERENCES novels(id) ON DELETE CASCADE,
+      status TEXT NOT NULL DEFAULT 'want' CHECK(status IN ('want','reading','finished')),
+      favorite INTEGER NOT NULL DEFAULT 0,
+      progress_json TEXT, bookmarks_json TEXT NOT NULL DEFAULT '[]',
+      version INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL, last_read_at TEXT,
+      PRIMARY KEY(user_id,novel_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_user_library_recent ON user_library(user_id,last_read_at);
+    CREATE TABLE IF NOT EXISTS reading_daily (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      novel_id TEXT NOT NULL REFERENCES novels(id) ON DELETE CASCADE,
+      day TEXT NOT NULL, seconds INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY(user_id,novel_id,day)
+    );
+    CREATE TABLE IF NOT EXISTS reading_sessions (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      session_id TEXT NOT NULL, novel_id TEXT NOT NULL REFERENCES novels(id) ON DELETE CASCADE,
+      elapsed INTEGER NOT NULL DEFAULT 0, last_at TEXT NOT NULL,
+      PRIMARY KEY(user_id,session_id)
+    );
   `);
   const userColumns = database.prepare("PRAGMA table_info(users)").all() as Array<{ name: string }>;
   if (!userColumns.some((column) => column.name === "avatar_name")) database.exec("ALTER TABLE users ADD COLUMN avatar_name TEXT");
@@ -126,6 +170,8 @@ function initializeDatabase() {
   if (!userColumns.some((column) => column.name === "display_name")) database.exec("ALTER TABLE users ADD COLUMN display_name TEXT NOT NULL DEFAULT ''");
   const messageColumns = database.prepare("PRAGMA table_info(messages)").all() as Array<{ name: string }>;
   if (!messageColumns.some((column) => column.name === "ip_city")) database.exec("ALTER TABLE messages ADD COLUMN ip_city TEXT");
+  if (!messageColumns.some((column) => column.name === "client_id")) database.exec("ALTER TABLE messages ADD COLUMN client_id TEXT");
+  database.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_messages_user_client ON messages(user_id,client_id) WHERE client_id IS NOT NULL");
   migrateReactionTypes(database);
   // Older releases recorded daily check-ins without awarding their daily XP.
   // Retain the original dates and unique event keys so restarts cannot pay twice.
@@ -252,6 +298,14 @@ export function deleteSession(tokenHash: string) {
   db().prepare("DELETE FROM sessions WHERE token_hash=?").run(tokenHash);
 }
 
+/** Renew only a live, enabled session; deleted/expired sessions must never be recreated. */
+export function extendSession(tokenHash: string, expiresAt: string, renewBefore: string, now: string) {
+  return Number(db().prepare(`UPDATE sessions SET expires_at=?
+    WHERE token_hash=? AND expires_at>? AND expires_at<?
+    AND EXISTS (SELECT 1 FROM users WHERE users.id=sessions.user_id AND users.disabled=0)`)
+    .run(expiresAt, tokenHash, now, renewBefore).changes) > 0;
+}
+
 export function userForSession(tokenHash: string) {
   db().prepare("DELETE FROM sessions WHERE expires_at<=?").run(new Date().toISOString());
   const row = db().prepare("SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").get(tokenHash, new Date().toISOString()) as UserRow | undefined;
@@ -296,6 +350,34 @@ export function awardXp(userId: string, eventKey: string, kind: string, amount: 
   return Number(result.changes) > 0;
 }
 
+/** Daily discussion rewards use Hong Kong midnight, independently for posts and replies. */
+export function communityRewardStatus(userId: string, date = new Date()): CommunityRewardStatus {
+  const day = hkDay(date), start = new Date(`${day}T00:00:00+08:00`);
+  const end = new Date(start.getTime() + 86400000);
+  const rows = db().prepare("SELECT kind,COUNT(*) AS n FROM xp_events WHERE user_id=? AND kind IN ('message_post','message_reply') AND created_at>=? AND created_at<? GROUP BY kind")
+    .all(userId, start.toISOString(), end.toISOString()) as Array<{ kind: string; n: number }>;
+  return { day, limit: MESSAGE_DAILY_REWARD_LIMIT, posts: Number(rows.find(r => r.kind === "message_post")?.n || 0), replies: Number(rows.find(r => r.kind === "message_reply")?.n || 0) };
+}
+/** Called inside the publishing transaction so concurrent requests cannot exceed the cap. */
+export function awardDiscussionXp(userId: string, kind: "message_post" | "message_reply", entityId: string, date: Date): MessageXpReward {
+  const status = communityRewardStatus(userId, date), used = kind === "message_post" ? status.posts : status.replies;
+  let xpGained = 0;
+  if (used < MESSAGE_DAILY_REWARD_LIMIT) {
+    const amount = kind === "message_post" ? MESSAGE_POST_XP : MESSAGE_REPLY_XP;
+    const result = db().prepare("INSERT OR IGNORE INTO xp_events(id,user_id,event_key,kind,amount,created_at) VALUES(?,?,?,?,?,?)")
+      .run(crypto.randomUUID(), userId, `${kind}:${entityId}`, kind, amount, date.toISOString());
+    if (Number(result.changes)) xpGained = amount;
+  }
+  return { xpGained, replayed: false, rewards: communityRewardStatus(userId, date) };
+}
+export class MessageWriteError extends Error {
+  constructor(message: string, public status = 400) { super(message); }
+}
+export function findMessageSubmission(userId: string, clientId: string) {
+  return db().prepare("SELECT id,content,image_name AS imageName,deleted_at AS deletedAt FROM messages WHERE user_id=? AND client_id=?")
+    .get(userId, clientId) as { id: string; content: string; imageName: string | null; deletedAt: string | null } | undefined;
+}
+
 function reactionCounts(messageId: string): ReactionCounts {
   const counts: ReactionCounts = { like: 0, dislike: 0, heart: 0, laugh: 0, party: 0 };
   const rows = db().prepare("SELECT type,COUNT(*) AS total FROM reactions WHERE message_id=? GROUP BY type").all(messageId) as Array<{ type: ReactionType; total: number }>;
@@ -303,11 +385,12 @@ function reactionCounts(messageId: string): ReactionCounts {
   return counts;
 }
 
-export function listMessages(limit: number, viewer: PublicUser | null, actorKey: string | null): GuestbookMessage[] {
+export function listMessages(limit: number, viewer: PublicUser | null, actorKey: string | null, messageId: string | null = null): GuestbookMessage[] {
   const rows = db().prepare(`SELECT m.*,u.username,u.tier,u.role,u.disabled,u.avatar_name,
-    COALESCE((SELECT SUM(amount) FROM xp_events x WHERE x.user_id=u.id),0) AS xp
+    COALESCE((SELECT SUM(amount) FROM xp_events x WHERE x.user_id=u.id),0) AS xp,
+    (SELECT COUNT(*) FROM message_replies r WHERE r.message_id=m.id AND r.deleted_at IS NULL) AS reply_count
     FROM messages m LEFT JOIN users u ON u.id=m.user_id
-    WHERE m.deleted_at IS NULL ORDER BY m.pinned DESC,m.created_at DESC LIMIT ?`).all(limit) as Array<Record<string, unknown>>;
+    WHERE m.deleted_at IS NULL AND (? IS NULL OR m.id=?) ORDER BY m.pinned DESC,m.created_at DESC LIMIT ?`).all(messageId, messageId, limit) as Array<Record<string, unknown>>;
   return rows.map((row) => {
     const userId = row.user_id as string | null;
     const xp = Number(row.xp || 0);
@@ -326,17 +409,37 @@ export function listMessages(limit: number, viewer: PublicUser | null, actorKey:
       author: userId ? { username: row.username as string, tier: row.tier as UserTier, level: levelFromXp(xp), avatarUrl: row.avatar_name ? `/api/uploads/${row.avatar_name}` : null } : null,
       reactions: reactionCounts(row.id as string),
       myReactions: mine,
+      replyCount: Number(row.reply_count ?? 0),
     };
   });
 }
 
 export function createMessage(user: PublicUser, content: string, imageName: string | null, city: string | null = null) {
-  const id = crypto.randomUUID();
-  const now = new Date().toISOString();
-  const previous = db().prepare("SELECT COUNT(*) AS total FROM messages WHERE user_id=? AND deleted_at IS NULL").get(user.id) as { total: number };
-  db().prepare("INSERT INTO messages(id,user_id,content,image_name,ip_city,created_at) VALUES(?,?,?,?,?,?)").run(id, user.id, content, imageName, city, now);
-  if (Number(previous.total) === 0) awardXp(user.id, "first_message", "first_message", 10, "first_message");
-  return listMessages(1, user, `u:${user.id}`).find((message) => message.id === id) ?? listMessages(500, user, `u:${user.id}`).find((message) => message.id === id)!;
+  return createMessageWithReward(user, content, imageName, city).message;
+}
+export function createMessageWithReward(user: PublicUser, value: string, imageName: string | null, city: string | null = null, clientId: string | null = null) {
+  const content = value.trim();
+  if (!content || content.length > 280) throw new MessageWriteError("留言需要填写，且不能超过 280 个字符。");
+  if (clientId !== null && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(clientId)) throw new MessageWriteError("留言请求无效，请刷新后重试。");
+  const database = db(), date = new Date(), now = date.toISOString();
+  database.exec("BEGIN IMMEDIATE");
+  try {
+    if (!database.prepare("SELECT id FROM users WHERE id=? AND disabled=0").get(user.id)) throw new MessageWriteError("请重新登录后留言。", 401);
+    const previous = clientId ? findMessageSubmission(user.id, clientId) : undefined;
+    if (previous) {
+      if (previous.deletedAt || previous.content !== content || Boolean(previous.imageName) !== Boolean(imageName)) throw new MessageWriteError("这个留言请求已提交，请刷新后再试。", 409);
+      const message = listMessages(1, user, `u:${user.id}`, previous.id)[0];
+      const reward: MessageXpReward = { xpGained: 0, replayed: true, rewards: communityRewardStatus(user.id, date) };
+      database.exec("COMMIT"); return { message, reward };
+    }
+    const id = crypto.randomUUID();
+    database.prepare("INSERT INTO messages(id,user_id,content,image_name,ip_city,created_at,client_id) VALUES(?,?,?,?,?,?,?)").run(id, user.id, content, imageName, city, now, clientId);
+    const reward = awardDiscussionXp(user.id, "message_post", id, date);
+    // Keep the first-message badge without stacking a second 10-XP reward.
+    database.prepare("INSERT OR IGNORE INTO user_achievements(user_id,code,earned_at) VALUES(?,?,?)").run(user.id, "first_message", now);
+    const message = listMessages(1, user, `u:${user.id}`, id)[0];
+    database.exec("COMMIT"); return { message, reward };
+  } catch (error) { database.exec("ROLLBACK"); throw error; }
 }
 
 export function messageImageName(messageId: string) {

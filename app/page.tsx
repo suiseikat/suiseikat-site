@@ -9,6 +9,7 @@ import { SiteMotion } from "@/components/site-motion";
 import { DailyFortune } from "@/components/daily-fortune";
 import { GlassLens } from "@/components/liquid-glass";
 import { siteConfig } from "@/lib/site-config";
+import { AmbientWallpaper } from "@/components/ambient-wallpaper";
 
 type Uptime = { days: number; hours: number; minutes: number; seconds: number };
 const featureIcons = [MessageCircleHeart, Box, Code2, UserRound];
@@ -18,7 +19,7 @@ function splitDuration(totalSeconds: number): Uptime {
   return { days: Math.floor(totalSeconds / 86400), hours: Math.floor((totalSeconds % 86400) / 3600), minutes: Math.floor((totalSeconds % 3600) / 60), seconds: Math.floor(totalSeconds % 60) };
 }
 
-export default function Home() {
+function SiteStatus() {
   const [uptime, setUptime] = useState<Uptime>(() => splitDuration(0));
   const [launchTime, setLaunchTime] = useState(() => Date.parse(siteConfig.launchDate));
   const [visitors, setVisitors] = useState(0);
@@ -33,15 +34,29 @@ export default function Home() {
 
   useEffect(() => {
     const update = () => setUptime(splitDuration(Math.max(0, (Date.now() - launchTime) / 1000)));
+    const tick = () => { if (!document.hidden) update(); };
     update();
-    const timer = window.setInterval(update, 1000);
-    return () => window.clearInterval(timer);
+    const timer = window.setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
   }, [launchTime]);
 
   return (
+    <div className="compact-status">
+      <div><img className="section-signature" src="/suieikat-signature.webp" alt="" /><span>04 / STATUS</span></div>
+      <p><Clock3 size={11} /> {uptime.days}D {String(uptime.hours).padStart(2, "0")}H {String(uptime.minutes).padStart(2, "0")}M {String(uptime.seconds).padStart(2, "0")}S · {visitors.toLocaleString()} VISITORS</p>
+    </div>
+  );
+}
+
+export default function Home() {
+  return (
     <main className="site-shell">
       <SiteMotion />
-      <div className="fixed-site-background" aria-hidden="true" />
+      <AmbientWallpaper />
       <div className="page-grid" aria-hidden="true" />
 
       <section id="top" className="hero">
@@ -71,7 +86,7 @@ export default function Home() {
             const Icon = featureIcons[index] ?? Box;
             const image = ["/space-messages-v2.jpg", "/space-works.webp", "/space-lab.webp", "/site-background-v2.webp"][index] ?? "/site-background-v2.webp";
             return <Link className={`feature-card accent-${index + 1}`} href={feature.href} key={feature.title} data-reveal-card>
-              <img className="feature-scene" src={image} alt="" aria-hidden="true" />
+              <img className="feature-scene" src={image} alt="" aria-hidden="true" loading="lazy" decoding="async" />
               <GlassLens source={image} local />
               <div className="card-top"><span className="feature-icon"><Icon size={21} strokeWidth={1.45} /></span><span className="card-index">0{index + 1}</span><ArrowUpRight className="arrow" size={20} /></div>
               <div className="card-copy"><div className="feature-title-line"><h3>{feature.title}</h3><small>{featureEnglish[index]}</small></div>{index === 0 ? <MessagePreview /> : <p>{feature.description}</p>}</div>
@@ -84,7 +99,7 @@ export default function Home() {
       <DailyMusic />
 
       <footer className="compact-footer">
-        <div className="compact-status"><div><img className="section-signature" src="/suieikat-signature.webp" alt="" /><span>04 / STATUS</span></div><p><Clock3 size={11} /> {uptime.days}D {String(uptime.hours).padStart(2, "0")}H {String(uptime.minutes).padStart(2, "0")}M {String(uptime.seconds).padStart(2, "0")}S · {visitors.toLocaleString()} VISITORS</p></div>
+        <SiteStatus />
         <p className="copyright">© {new Date().getFullYear()} SUIEIKAT<br />MADE WITH CURIOSITY.</p>
       </footer>
 

@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {register} from 'node:module';register('./test-typescript-loader.mjs',import.meta.url);
+const {makeTerrain}=await import('../lib/creative-terrain.ts');
+const {initialColony,buildingReason,placeBuilding,advanceTurn,summary,research,upgradeBuilding,demolish,parseColony,hexDistance,territory}=await import('../lib/creative-colony.ts');
+const {floatingPoint,curveControl,curvePoint,curveDistance,particleProgress,hoverScale}=await import('../lib/creative-graph-motion.ts');
+const tiles=makeTerrain('SUISEI-2026',50);
+const center=tiles.find(t=>t.biome==='grass'&&tiles.some(n=>n.biome==='forest'&&hexDistance(t,n)<=4)&&tiles.some(n=>['hill','mountain'].includes(n.biome)&&hexDistance(t,n)<=4));assert.ok(center,'a viable production site exists');
+let state=initialColony();assert.ok(advanceTurn(state).error);assert.match(buildingReason(state,center,'farm',tiles),/城镇/);
+let result=placeBuilding(state,center,'town',tiles);assert.equal(result.error,undefined);state=result.state;
+assert.equal(state.stock.wood,60);assert.equal(state.stock.stone,45);assert.equal(state.stock.food,70);assert.equal(summary(state).housing,8);
+const forest=tiles.find(t=>t.biome==='forest'&&hexDistance(t,center)<=4),farm=tiles.find(t=>t.id!==center.id&&t.biome==='grass'&&hexDistance(t,center)<=4),quarry=tiles.find(t=>['hill','mountain'].includes(t.biome)&&hexDistance(t,center)<=4);
+for(const [tile,kind] of [[forest,'lumber'],[farm,'farm'],[quarry,'quarry']]){result=placeBuilding(state,tile,kind,tiles);assert.equal(result.error,undefined);state=result.state;}
+assert.equal(summary(state).workers,3);assert.deepEqual(summary(state).income,{wood:9,stone:6,food:6,gold:2,science:0});
+const before=structuredClone(state),next=advanceTurn(state).state;assert.deepEqual(state,before,'turn resolution is immutable');assert.equal(next.stock.wood,state.stock.wood+9);assert.equal(next.stock.food,state.stock.food+6);
+const far=tiles.find(t=>t.biome==='grass'&&hexDistance(t,center)>6);assert.ok(far);assert.match(buildingReason(state,far,'farm',tiles),/领地/);assert.match(buildingReason(state,forest,'farm',tiles),/已有建筑/);
+const bareForest=tiles.find(t=>t.biome==='forest'&&!state.buildings[t.id]);assert.match(buildingReason(state,bareForest,'farm',tiles),/地形/);
+const freeLand=tiles.find(t=>t.biome==='grass'&&!state.buildings[t.id]&&territory(state,t,tiles));assert.ok(freeLand);
+assert.match(buildingReason({...state,stock:{...state.stock,wood:0}},freeLand,'farm',tiles),/木材不足/);
+assert.match(buildingReason({...state,population:3},freeLand,'farm',tiles),/劳动力不足/);
+assert.match(buildingReason(state,freeLand,'workshop',tiles),/研究/);
+assert.ok(research(state,'industry').error);const learned=research({...state,stock:{...state.stock,science:40}},'industry').state;assert.equal(learned.stock.science,0);assert.ok(learned.tech.includes('industry'));
+assert.ok(research(learned,'industry').error);
+const wealthy={...state,population:20,stock:{wood:999,stone:999,food:999,gold:999,science:999}};
+const upgraded=upgradeBuilding(wealthy,farm.id).state;assert.equal(upgraded.buildings[farm.id].level,2);assert.equal(upgraded.stock.wood,969);assert.equal(summary(upgraded).income.food,summary(wealthy).income.food+8);
+assert.match(upgradeBuilding(upgraded,farm.id).error,/工业/);
+assert.ok(demolish(wealthy,center.id).error);const removed=demolish(wealthy,farm.id).state;assert.equal(removed.buildings[farm.id],undefined);assert.equal(removed.stock.wood,1004);
+const starvation=advanceTurn({...state,stock:{...state.stock,food:0},buildings:{[center.id]:{kind:'town',level:1}}}).state;assert.equal(starvation.population,4);assert.equal(starvation.stock.food,0);
+const growth=advanceTurn({...state,turn:2}).state;assert.equal(growth.population,6);assert.equal(growth.stock.food,state.stock.food+6-12);
+assert.equal(advanceTurn({...state,turn:2,population:8}).state.population,8,'housing caps growth');
+assert.equal(summary({...state,population:2}).inactive,1,'labor shortfall pauses buildings');
+const towerTile=tiles.find(t=>t.biome==='grass'&&hexDistance(t,center)===4&&!state.buildings[t.id]);assert.ok(towerTile);const extended=placeBuilding(wealthy,towerTile,'tower',tiles);assert.equal(extended.error,undefined);assert.ok(tiles.some(t=>!territory(wealthy,t,tiles)&&territory(extended.state,t,tiles)));
+assert.deepEqual(parseColony(state),state);assert.equal(parseColony({...state,stock:{...state.stock,food:-1}}),null);assert.equal(parseColony({...state,buildings:{100:{kind:'bad',level:1}}}),null);
+const node={id:'c:test',x:100,y:200},other={id:'u:test',x:500,y:400};assert.notDeepEqual(floatingPoint(node,0),floatingPoint(node,4));
+for(let t=0;t<60;t+=.25){const from=floatingPoint(node,t),to=floatingPoint(other,t);assert.ok(Math.abs(from.x-node.x)<=10&&Math.abs(from.y-node.y)<=8);const control=curveControl(from,to,'edge',t),mid=curvePoint(from,control,to,.5);assert.ok(curveDistance(mid,from,control,to)<.1,'animated curves remain clickable');const progress=particleProgress(t,0,'edge');assert.ok(progress>=0&&progress<1);}
+assert.ok(curveDistance({x:-1000,y:0},{x:0,y:0},{x:50,y:20},{x:100,y:0})>900);
+assert.equal(hoverScale(undefined,100),1);assert.equal(hoverScale({from:1,to:1.28,started:100},100),1);assert.equal(hoverScale({from:1,to:1.28,started:100},320),1.28);assert.ok(hoverScale({from:1,to:1.28,started:100},210)>1.2);assert.equal(hoverScale({from:1.28,to:1,started:100},320),1);
+console.log('PASS: production chain, immutable turns, terrain/territory/cost/labor constraints, technology, upgrades, refunds, food scarcity, housing/population, expansion, save validation; bounded node motion and moving-curve hit testing');

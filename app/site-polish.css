@@ -1,0 +1,57 @@
+﻿/* Shared rhythm and quiet glass surfaces across the public site. */
+html[data-glass] body.nebula-redesign { --site-space:clamp(18px,2.1vw,30px); --site-card-pad:clamp(20px,2.4vw,32px); --site-line:color-mix(in srgb,var(--foreground) 16%,transparent); }
+html[data-glass=liquid] body.nebula-redesign { --site-radius:24px; --site-control-radius:14px; }
+html[data-glass=frosted] body.nebula-redesign { --site-radius:0px; --site-control-radius:0px; }
+body.nebula-redesign :is(.site-shell,.guestbook-shell,.lab-shell,.cloud-library-page,.profile-page) { font-feature-settings:"kern"; }
+body.nebula-redesign :is(.guestbook-layout,.lab-layout,.cloud-library,.profile-page>.profile-hero,.profile-page>.profile-grid,.profile-page>.achievement-section) { max-width:1280px; }
+body.nebula-redesign :is(.guestbook-title>p,.lab-section-title>p,.cloud-library-heading p,.profile-bio) { max-width:58ch;line-height:1.8; }
+/* Four independent entry images, with consistent size and readable captions. */
+body.nebula-redesign .site-shell .feature-grid { gap:var(--site-space); }
+body.nebula-redesign .site-shell .feature-card:nth-child(n) { min-height:clamp(320px,29vw,420px);padding:var(--site-card-pad); }
+body.nebula-redesign .site-shell .feature-card .card-copy { width:min(100%,470px); }
+body.nebula-redesign .site-shell .feature-card .feature-title-line { display:flex;align-items:baseline;gap:12px; }
+body.nebula-redesign .site-shell .feature-card .feature-title-line h3 { font-size:clamp(25px,2.3vw,34px);line-height:1.2; }
+body.nebula-redesign .site-shell .feature-card .card-copy>p { line-height:1.8;font-size:13px; }
+body.nebula-redesign .site-shell .feature-card::before { background:linear-gradient(180deg,#10131c16 8%,#10131c24 42%,#090c16e0 100%); }
+/* Content cards remain readable, even against illustrated backgrounds. */
+body.nebula-redesign :is(.message-item,.message-form,.message-login-gate,.lab-content,.lab-primary-menu,.profile-grid>article,.achievement-grid article,.cloud-book-card,.reading-stat-grid article) { min-width:0; }
+body.nebula-redesign .guestbook-layout { gap:var(--site-space);align-items:start; }
+body.nebula-redesign :is(.message-item,.message-form,.message-login-gate) { padding:var(--site-card-pad); }
+body.nebula-redesign .message-list { display:grid;gap:16px; }
+body.nebula-redesign .message-item :is(p,.message-content) { overflow-wrap:anywhere;line-height:1.8; }
+body.nebula-redesign .lab-layout { gap:var(--site-space); }
+body.nebula-redesign .lab-content .lab-section { padding:var(--site-card-pad); }
+body.nebula-redesign .lab-primary-menu button { border-radius:var(--site-control-radius);min-height:46px; }
+body.nebula-redesign .lab-section .directory-grid { gap:14px!important; }
+body.nebula-redesign .lab-section .directory-card { min-height:104px; }
+body.nebula-redesign .profile-page>.profile-grid { gap:16px; }
+body.nebula-redesign .achievement-section .achievement-grid { gap:14px; }
+body.nebula-redesign .cloud-library-heading { margin-bottom:28px; }
+body.nebula-redesign .cloud-book-grid { gap:16px; }
+html[data-glass=liquid] body.nebula-redesign :is(.cloud-book-card,.reading-stat-grid article,.cloud-library-empty) { border:1px solid var(--optical-line);border-radius:var(--site-radius);background:var(--optical-fill);box-shadow:var(--optical-shadow);backdrop-filter:blur(8px) saturate(1.15); }
+html[data-glass=frosted] body.nebula-redesign :is(.cloud-book-card,.reading-stat-grid article,.cloud-library-empty) { border-radius:0;border:1px solid var(--site-line);backdrop-filter:blur(8px); }
+/* Catalog surface only: do not touch the cover wall, the shelf or reader. */
+body.nebula-redesign .novel-library .catalog-main { min-width:0; }
+body.nebula-redesign .novel-library .catalog-book { min-width:0; }
+body.nebula-redesign .novel-library .catalog-book h3 { overflow-wrap:anywhere;line-height:1.45; }
+body.nebula-redesign .novel-library .catalog-grid { gap:clamp(14px,1.6vw,24px); }
+/* Keep menus and touch targets spacious without clipping on phones. */
+body.nebula-redesign .editorial-menu .menu-destination { min-width:0; }
+body.nebula-redesign .editorial-menu .menu-link-inner { min-width:0; }
+body.nebula-redesign .settings-body { min-width:0; }
+body.nebula-redesign .settings-body :is(.setting-row,.account-panel) { min-width:0; }
+@media(max-width:900px) { body.nebula-redesign .lab-primary-menu.lab-index { grid-template-columns:repeat(3,minmax(0,1fr))!important; } }
+@media(max-width:720px) {
+ body.nebula-redesign .site-shell .feature-grid { grid-template-columns:minmax(0,1fr);gap:16px; }
+ body.nebula-redesign .site-shell .feature-card:nth-child(n) { min-height:320px;padding:22px; }
+ body.nebula-redesign .site-shell .feature-card .feature-title-line { flex-direction:row;align-items:baseline; }
+ body.nebula-redesign .guestbook-layout,body.nebula-redesign .lab-layout { gap:16px; }
+ body.nebula-redesign :is(.message-item,.message-form,.message-login-gate),body.nebula-redesign .lab-content .lab-section { padding:20px; }
+ body.nebula-redesign .profile-page>.profile-grid { gap:10px; }
+ body.nebula-redesign .editorial-menu .menu-foot { gap:12px 18px; }
+}
+@media(max-width:480px) { body.nebula-redesign .lab-primary-menu.lab-index { grid-template-columns:repeat(2,minmax(0,1fr))!important; } }
+@media(prefers-reduced-motion:reduce) { body.nebula-redesign .site-shell .feature-card { transition:none!important; } }
+/* Keep headings readable over illustrated wallpaper without hiding it. */
+body.nebula-redesign :is(.guestbook-title,.lab-heading) :is(h1,p){text-shadow:0 2px 18px #0009,0 1px 3px #0008}
+@media(prefers-reduced-motion:reduce){body.nebula-redesign :is(.feature-card,.directory-card,.course-card){scroll-behavior:auto}}

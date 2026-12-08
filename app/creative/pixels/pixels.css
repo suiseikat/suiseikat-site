@@ -1,0 +1,36 @@
+.pixel-page .studio-status {
+  min-height: 42px;
+  align-items: center;
+}
+
+.pixel-page .studio-status .studio-text-button {
+  flex: none;
+  width: auto;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.pixel-page .studio-palette button {
+  transition: outline-offset .16s ease;
+}
+
+.pixel-page .studio-palette button[aria-pressed="true"] {
+  outline: 2px solid var(--st-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .pixel-page .pixel-toolbar button {
+    min-width: 36px;
+    min-height: 40px;
+  }
+
+  .pixel-page .studio-canvas-wrap {
+    height: 56svh;
+    min-height: 300px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-page .studio-palette button { transition: none; }
+}

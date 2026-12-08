@@ -13,7 +13,7 @@ export function extractPlaylistId(value: string) {
   catch { return input.match(/(?:playlist\?id=|playlist\/)(\d{5,20})/)?.[1] ?? null; }
 }
 
-async function api<T>(pathname: string, cookie?: string | null) {
+export async function api<T>(pathname: string, cookie?: string | null) {
   const url = new URL(`${apiBase}${pathname}`);
   if (cookie) url.searchParams.set("cookie", cookie);
   url.searchParams.set("timestamp", String(Date.now()));

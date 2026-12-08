@@ -32,10 +32,17 @@ export function AuthFlow({ mode }: { mode: Mode }) {
       if (reset) { notify("密码已重置，请使用新密码登录。", "success"); router.replace("/login"); }
       else {
         if (!data.user) throw new Error("未能获取账号信息，请重新登录。");
+        const sessionError = register
+          ? "账号已创建，但未能确认登录状态。请检查浏览器的 Cookie 设置后登录。"
+          : "账号验证通过，但未能确认登录状态。请检查浏览器是否允许本站保存 Cookie，再重试。";
+        const session = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" })
+          .then(result => result.ok ? result.json() as Promise<{ user: Viewer | null }> : null)
+          .catch(() => null);
+        if (!session?.user || session.user.id !== data.user.id) throw new Error(sessionError);
         setFields({ username: "", identity: "", email: "", password: "", confirmPassword: "" });
         window.dispatchEvent(new Event("comet:auth-change"));
         notify(register ? "注册成功，欢迎来到你的个人空间。" : "登录成功，欢迎回来。", "success");
-        router.replace(`/u/${encodeURIComponent(data.user.username)}`);
+        router.replace(`/u/${encodeURIComponent(session.user.username)}`);
       }
     } catch (e) { const message = e instanceof Error ? e.message : "网络异常，请重试。"; setError(message); notify(message, "error"); }
     finally { setBusy(false); }

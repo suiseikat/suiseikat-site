@@ -1,0 +1,93 @@
+/* One focus boundary for the complete search control, including its icon.
+   Keep this after the shared input/button focus rules in the root layout. */
+html[data-glass] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search) {
+  --search-radius:18px;
+  --search-ink:var(--foreground);
+  --search-line:color-mix(in srgb,var(--foreground) 17%,transparent);
+  --search-fill:color-mix(in srgb,var(--background) 58%,transparent);
+  --search-shadow:inset 0 1px 0 #ffffff28,0 3px 12px #00000005;
+  position:relative;
+  display:flex!important;
+  align-items:center;
+  gap:12px!important;
+  min-width:0;
+  min-height:54px;
+  height:auto!important;
+  padding:0 16px!important;
+  border:1px solid var(--search-line)!important;
+  border-radius:var(--search-radius)!important;
+  background:var(--search-fill)!important;
+  background-clip:padding-box;
+  color:var(--search-ink)!important;
+  box-shadow:var(--search-shadow)!important;
+  outline:2px solid transparent!important;
+  outline-offset:3px!important;
+  overflow:visible!important;
+  transition:border-color .18s,background-color .18s,box-shadow .18s;
+}
+html[data-glass="frosted"] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search){--search-radius:0px;--search-shadow:none}
+html[data-theme="dark"] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search){--search-fill:rgba(16,21,30,.48);--search-line:rgba(225,232,245,.2)}
+html[data-glass] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search):hover {
+  border-color:color-mix(in srgb,var(--foreground) 30%,transparent)!important;
+}
+html[data-glass] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search):focus-within {
+  border-color:color-mix(in srgb,var(--sakura,#d7588b) 78%,var(--foreground))!important;
+  box-shadow:var(--search-shadow),0 0 0 3px color-mix(in srgb,var(--sakura,#d7588b) 13%,transparent)!important;
+}
+/* The visible ring belongs to the wrapper, so its corners always match. */
+html[data-glass] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search):has(:focus-visible) {
+  outline:none!important;
+  box-shadow:var(--search-shadow),0 0 0 3px color-mix(in srgb,var(--sakura,#d7588b) 20%,transparent)!important;
+}
+html[data-glass] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search)>input {
+  flex:1;
+  min-width:0!important;
+  width:100%!important;
+  height:52px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:none!important;
+  outline-offset:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  color:inherit!important;
+  font-family:inherit!important;
+  font-size:14px!important;
+  font-weight:400!important;
+  line-height:1.5!important;
+  letter-spacing:.01em!important;
+  text-transform:none!important;
+  caret-color:var(--sakura,#d7588b);
+  -webkit-appearance:none;
+  appearance:none;
+}
+html[data-glass] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search)>input::placeholder {
+  color:color-mix(in srgb,var(--foreground) 52%,transparent)!important;
+  opacity:1;
+}
+html[data-glass] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search)>svg {
+  flex:none;
+  width:18px!important;
+  height:18px!important;
+  margin:0!important;
+  color:color-mix(in srgb,var(--foreground) 58%,transparent)!important;
+  stroke-width:1.7;
+  transition:color .18s;
+}
+html[data-glass] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search):focus-within>svg {color:var(--sakura,#d7588b)!important}
+html[data-glass] body.nebula-redesign .admin-library-tools>label{flex:1}
+html[data-glass] body.nebula-redesign .admin-search{padding-right:6px!important}
+html[data-glass] body.nebula-redesign .admin-search>button {
+  flex:none;height:40px;padding:0 18px;border:0;
+  border-radius:max(0px,calc(var(--search-radius) - 7px));
+  outline:none!important;box-shadow:none;font-size:11px;letter-spacing:.06em;
+}
+@media(max-width:600px){
+  html[data-glass] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search){--search-radius:15px;min-height:50px;gap:10px!important;padding-inline:13px!important}
+  html[data-glass="frosted"] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search){--search-radius:0px}
+  html[data-glass] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search)>input{height:48px!important;font-size:16px!important}
+}
+@media(prefers-reduced-motion:reduce){html[data-glass] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search){transition:none}}
+@media(forced-colors:active){html[data-glass] body.nebula-redesign :is(.catalog-toolbar>label,.lab-search,.admin-library-tools>label,.music-query,.admin-search):focus-within{outline:2px solid Highlight!important}}

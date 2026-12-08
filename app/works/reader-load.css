@@ -1,0 +1,38 @@
+.reader-load-dialog {
+  margin: auto;
+  max-width: min(26rem, calc(100vw - 2rem));
+  padding: 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--site-radius, 16px);
+  background: var(--panel);
+  color: var(--foreground);
+}
+
+.reader-load-dialog::backdrop {
+  background: rgb(9 12 19 / 64%);
+}
+
+.reader-load-dialog p {
+  margin: 0 0 1rem;
+}
+
+.reader-load-dialog div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.reader-load-dialog button {
+  min-height: 40px;
+  padding: .45rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--site-control-radius, 8px);
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.reader-load-dialog button:focus-visible {
+  outline: 2px solid var(--sakura);
+  outline-offset: 2px;
+}

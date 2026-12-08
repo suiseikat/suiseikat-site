@@ -52,8 +52,7 @@ function ReactionGame({ done, ranks }: { done: () => void; ranks: Rank[] }) {
   return <div className="test-dashboard">
     <section className={`test-action-panel reaction-panel phase-${phase}`} onPointerDown={hit}>
       <button className="test-reset" type="button" onPointerDown={(event) => { event.stopPropagation(); reset(); }} aria-label="重新开始"><RotateCcw /></button>
-      <div className="test-mode-tabs"><span className="is-active"><Zap /> 标准单次</span><span>连续五次</span><span>随机延迟</span></div>
-      <div className="reaction-sakura">✦</div><h3>{title}</h3><p>{phase === "done" ? reactionRating(average) : phase === "result" ? "点击继续下一次" : "按下任意区域开始"}</p><small>COMET REACTION · {times.length} / 5</small>
+      <div className="reaction-sakura">✦</div><h3>{title}</h3><p>{phase === "done" ? reactionRating(average) : phase === "result" ? last < 0 ? "太早了，点击重新尝试本次" : "点击继续下一次" : phase === "wait" ? "等待画面变绿，不要提前点击" : phase === "ready" ? "立即点击！" : "点击开始，完成五次后取平均成绩"}</p><small>COMET REACTION · {times.length} / 5</small>
     </section>
     <aside className="test-side">
       <div className="test-metrics"><Metric label="最佳记录" value={best ? `${best}ms` : "--"} note="当前这一组" icon={<ArrowRight />} /><Metric label="平均速度" value={average ? `${average}ms` : "--"} note="五次取平均" icon={<Gauge />} /><Metric label="总局数" value={String(times.length)} note="本轮挑战" icon={<Sparkles />} /></div>

@@ -1,0 +1,27 @@
+{
+  "source": "/site-background-v2.webp",
+  "sourceSha256": "8783419dded4b158c98fb5abe1be6b1f7269a0a77d142ffcf040e307d616d6c6",
+  "method": "Offline anchored local deformation; original illustration and palette preserved. No AI redraw. Faces and hands protected; no audio.",
+  "clips": [
+    {
+      "file": "sakura-breeze-v1.webm",
+      "width": 1280,
+      "height": 720,
+      "fps": 24,
+      "seconds": 8,
+      "bytes": 5372596,
+      "peakDisplacementPx": 9.635,
+      "sha256": "2125f252ceb256be9423b463a098813a417d2a670a3926c4de7b0d178cf72ee0"
+    },
+    {
+      "file": "sakura-breeze-v1-mobile.webm",
+      "width": 768,
+      "height": 432,
+      "fps": 24,
+      "seconds": 8,
+      "bytes": 2467111,
+      "peakDisplacementPx": 5.781,
+      "sha256": "475350e5bbb436d26b599e672af352144f4b761227504f51fa64bd658a07a77e"
+    }
+  ]
+}

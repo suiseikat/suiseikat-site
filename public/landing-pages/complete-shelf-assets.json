@@ -1,0 +1,11 @@
+{
+  "public/vendor/three-r165/examples/jsm/utils/BufferGeometryUtils.js": "c25b7930e570e9ec56173cd3b866ec8d2e10016630db3937efb439daf1cedbf6",
+  "public/vendor/three-r165/examples/jsm/environments/RoomEnvironment.js": "e1b92c4dd2d89752293546790bfda9828a630a79700c66f5b736fad7a88cb7e4",
+  "public/vendor/three-r165/examples/jsm/controls/OrbitControls.js": "f260591ef315aa04888152e7f121865214e33fb54727145cf4e4445058db1297",
+  "public/vendor/three-r165/examples/jsm/geometries/RoundedBoxGeometry.js": "d20aeaf7077c459a8d952d215738d7b44fba028440bb862d84b622a34f0c80bb",
+  "public/vendor/three-r165/examples/jsm/lights/RectAreaLightUniformsLib.js": "08085bc942253cd54948bf936fecb66b54514a135872656e475a1cab09b55214",
+  "public/vendor/three-r165/LICENSE": "4c40a1ef62450b857c3b2aaf294936304cd552d965fbcd9d32d4c5bcf4ba4454",
+  "public/landing-pages/assets/complete-shelf-wood.webp": "f64eba8c9996b77873bbd70424769bc2c399a8a5c1e2d28ecea2673728118f9f",
+  "public/landing-pages/assets/complete-shelf-covers.webp": "30536331bc911f1e9310f2ea44dca373201b83f2b11dac4434f8acf07018e963",
+  "public/vendor/three-r165/build/three.module.js": "5916c8dfb5f4e3eede312de305345868d4a0a8105383b080c6985565d6e79b46"
+}

@@ -687,10 +687,15 @@ footer.compact-footer{position:relative;z-index:3!important;visibility:visible!i
 @media(max-width:700px){.admin-section-link{grid-template-columns:1fr auto;padding:20px}.admin-section-link>span{grid-column:1/-1}.admin-library-tools{flex-direction:column}.admin-library-tools>button{height:46px;justify-content:center}.apple-page-viewport{inset:52px 0 48px}.apple-paged-content{padding:28px 8vw}.reader-page-zone{width:15%}.reader-toolbar.bottom{min-height:48px}.reader-toolbar.bottom .reader-nav-btn{font-size:0;width:38px;height:38px;padding:0;justify-content:center}.reader-toolbar.bottom .reader-nav-btn svg{margin:0}.progress-info{font-size:.68rem}}
 
 /* EPUB 原生分页：直接渲染书内 XHTML / CSS / 字体，避免拆散图文结构。 */
+.apple-paged-content{column-gap:max(14vw,calc(100vw - 72rem))}
+@media(max-width:700px){.apple-paged-content{column-gap:16vw}}
 .epub-reader{overflow:hidden}
 .epub-stage{position:absolute;inset:62px 0 54px;overflow:hidden;background:var(--reader-bg)}
-.epub-stage>div,.epub-stage iframe{width:100%!important;height:100%!important;border:0!important}
-.epub-stage iframe{display:block;background:var(--reader-bg)}
+.epub-stage>div{width:100%!important;height:100%!important;border:0!important}
+.epub-stage iframe{display:block;width:100%!important;border:0!important;background:var(--reader-bg)}
+.epub-reader.mode-paginated .epub-stage iframe{height:100%!important}
+.epub-reader.mode-continuous .epub-stage{overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+.reader-mode-hint{margin:10px 0 0;font-size:.7rem;line-height:1.7;opacity:.65}
 .epub-loading{position:absolute;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--reader-bg);color:var(--reader-fg);font-size:.78rem;letter-spacing:.05em}
 .epub-loading.is-error{color:#ff9d9d}
 .epub-reader>.reader-page-zone{z-index:4;top:62px;bottom:54px;width:8%;touch-action:pan-y}

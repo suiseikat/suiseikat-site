@@ -2,11 +2,13 @@ import "server-only";
 
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import type { PublicUser } from "@/lib/community-types";
-import { deleteSession, saveSession, userForSession } from "@/lib/community-db";
+import { deleteSession, extendSession, saveSession, userForSession } from "@/lib/community-db";
+import { requestOrigin } from "@/lib/request-origin";
 
 export const SESSION_COOKIE = "suieikat_session";
 export const GUEST_COOKIE = "suieikat_guest";
 export const SESSION_SECONDS = 60 * 60 * 24 * 30;
+export const SESSION_RENEW_INTERVAL = 60 * 60;
 
 export function hashPassword(password: string) {
   const salt = randomBytes(16);
@@ -40,7 +42,9 @@ function cookieValue(request: Request, name: string) {
   const cookie = request.headers.get("cookie") ?? "";
   for (const part of cookie.split(";")) {
     const [key, ...value] = part.trim().split("=");
-    if (key === name) return decodeURIComponent(value.join("="));
+    if (key === name) {
+      try { return decodeURIComponent(value.join("=")); } catch { return null; }
+    }
   }
   return null;
 }
@@ -55,6 +59,15 @@ export function destroySession(request: Request) {
   if (token) deleteSession(tokenHash(token));
 }
 
+export function refreshSession(request: Request) {
+  const token = cookieValue(request, SESSION_COOKIE);
+  if (!token) return null;
+  const now = Date.now();
+  const expiresAt = new Date(now + SESSION_SECONDS * 1000).toISOString();
+  const renewBefore = new Date(now + (SESSION_SECONDS - SESSION_RENEW_INTERVAL) * 1000).toISOString();
+  return extendSession(tokenHash(token), expiresAt, renewBefore, new Date(now).toISOString()) ? { token, expiresAt } : null;
+}
+
 export function actorKey(request: Request, viewer: PublicUser | null) {
   if (viewer) return `u:${viewer.id}`;
   const guest = cookieValue(request, GUEST_COOKIE);
@@ -62,5 +75,16 @@ export function actorKey(request: Request, viewer: PublicUser | null) {
 }
 
 export function cookieSecurity(request: Request) {
-  return new URL(request.url).protocol === "https:" || process.env.NODE_ENV === "production";
+  if (new URL(request.url).protocol === "https:") return true;
+
+  try {
+    const origin = requestOrigin(request);
+    if (origin.startsWith("https:")) return true;
+    // The directly bound LAN endpoint is the only production HTTP exception.
+    if (origin === process.env.SITE_LAN_HTTP_ORIGIN) return false;
+  } catch {
+    return true;
+  }
+
+  return process.env.NODE_ENV === "production";
 }

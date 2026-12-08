@@ -1,8 +1,10 @@
 import path from "node:path";
-import { writeFile } from "node:fs/promises";
+import { writeFile, unlink } from "node:fs/promises";
 import sharp from "sharp";
-import { createMessage, listMessages, uploadDirectory } from "@/lib/community-db";
+import { createMessageWithReward, findMessageSubmission, communityRewardStatus, viewerDetails, MessageWriteError, listMessages, uploadDirectory } from "@/lib/community-db";
 import { actorKey, sessionUser } from "@/lib/session";
+import { isSameOrigin } from "@/lib/request-origin";
+import { readingHeaders } from "@/lib/reading-request";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,22 +31,20 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const requestedLimit = Number(searchParams.get("limit") ?? 200);
   const limit = Number.isFinite(requestedLimit) ? Math.min(500, Math.max(1, requestedLimit)) : 200;
-  const viewer = sessionUser(request);
+  const user = sessionUser(request), viewer = user && !user.disabled ? user : null;
   return Response.json(
-    { messages: listMessages(limit, viewer, actorKey(request, viewer)), viewer },
-    { headers: { "Cache-Control": "no-store" } },
+    { messages: listMessages(limit, viewer, actorKey(request, viewer)), viewer, rewards: viewer ? communityRewardStatus(viewer.id) : null },
+    { headers: readingHeaders },
   );
 }
 
 export async function POST(request: Request) {
   const viewer = sessionUser(request);
-  if (!viewer) return Response.json({ error: "请先登录后再留言。" }, { status: 401 });
+  if (!viewer || viewer.disabled) return Response.json({ error: "请先登录后再留言。" }, { status: 401, headers: readingHeaders });
+  if (!isSameOrigin(request)) return Response.json({ error: "留言请求来源无效。" }, { status: 400, headers: readingHeaders });
   const forwarded = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for") ?? "local";
   const visitor = forwarded.split(",")[0]?.trim() || "local";
   const now = Date.now();
-  if (now - (recentPosts.get(visitor) ?? 0) < 20_000) {
-    return Response.json({ error: "发送得太快了，请稍后再试。" }, { status: 429 });
-  }
 
   let form: FormData;
   try {
@@ -57,8 +57,20 @@ export async function POST(request: Request) {
     return Response.json({ error: "留言需要填写，且不能超过 280 个字符。" }, { status: 400 });
   }
 
+  const clientValue = form.get("clientId");
+  const clientId = typeof clientValue === "string" && clientValue ? clientValue : null;
+  if (clientValue !== null && (!clientId || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(clientId))) return Response.json({ error: "留言请求无效，请刷新后重试。" }, { status: 400, headers: readingHeaders });
+  const upload = form.get("image"), hasImage = upload instanceof File && upload.size > 0;
+  const previous = clientId ? findMessageSubmission(viewer.id, clientId) : undefined;
+  if (previous) {
+    if (previous.deletedAt || previous.content !== content || Boolean(previous.imageName) !== hasImage) return Response.json({ error: "这个留言请求已提交，请刷新后再试。" }, { status: 409, headers: readingHeaders });
+    try {
+      const result = createMessageWithReward(viewer, content, previous.imageName, null, clientId);
+      return Response.json({ ...result, viewer: viewerDetails(viewer.id) }, { status: 201, headers: readingHeaders });
+    } catch (error) { return messageFailure(error); }
+  }
+  if (now - (recentPosts.get(visitor) ?? 0) < 20_000) return Response.json({ error: "发送得太快了，请稍后再试。" }, { status: 429, headers: readingHeaders });
   let imageName: string | null = null;
-  const upload = form.get("image");
   if (upload instanceof File && upload.size > 0) {
     if (upload.size > MAX_IMAGE_BYTES) return Response.json({ error: "图片不能超过 5 MB。" }, { status: 413 });
     if (!ALLOWED_IMAGES.has(upload.type)) return Response.json({ error: "只支持 JPG、PNG 或 WebP 图片。" }, { status: 415 });
@@ -79,6 +91,19 @@ export async function POST(request: Request) {
   if (recentPosts.size > 1_000) {
     for (const [address, postedAt] of recentPosts) if (now - postedAt > 60_000) recentPosts.delete(address);
   }
-  const city = await resolveCity(visitor, request);
-  return Response.json({ message: createMessage(viewer, content, imageName, city) }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  let saved = false;
+  try {
+    const city = await resolveCity(visitor, request);
+    const result = createMessageWithReward(viewer, content, imageName, city, clientId);
+    saved = true;
+    if (result.reward.replayed && imageName) await unlink(path.join(/* turbopackIgnore: true */ uploadDirectory, imageName)).catch(() => undefined);
+    return Response.json({ ...result, viewer: viewerDetails(viewer.id) }, { status: 201, headers: readingHeaders });
+  } catch (error) {
+    if (!saved && imageName) await unlink(path.join(/* turbopackIgnore: true */ uploadDirectory, imageName)).catch(() => undefined);
+    return messageFailure(error);
+  }
+}
+
+function messageFailure(error: unknown) {
+  return Response.json({ error: error instanceof MessageWriteError ? error.message : "留言暂时无法保存，请稍后再试。" }, { status: error instanceof MessageWriteError ? error.status : 500, headers: readingHeaders });
 }

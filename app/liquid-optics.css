@@ -12,7 +12,7 @@ html[data-glass="liquid"][data-theme="dark"] {
   --optical-shadow: inset 0 1px 1px #ffffff50,inset 0 -1px 1px #ffffff16,0 12px 36px #0003;
 }
 html[data-glass="liquid"][data-refraction="svg"] { --optical-filter:url(#orbit-refraction) blur(3px) saturate(1.2); }
-html[data-glass="liquid"] body.nebula-redesign :is(.auth-card,.message-form,.message-login-gate,.message-item,.profile-grid>article,.achievement-grid article,.ranking-row,.admin-user,.admin-novel,.admin-section-link,.admin-music,.admin-novels,.book-dialog,.settings-sheet,.novel-upload,.profile-editor,.profile-editor-dialog,.lab-content,.lab-primary-menu,.directory-card,.course-card,.pdf-empty,.pdf-toolbar,.pdf-image-card,.toolbox-preview,.toolbox-controls,.test-metric,.test-analysis,.test-action-panel,.runner-aside,.game-2048,.music-manifesto),
+html[data-glass="liquid"] body.nebula-redesign :is(.auth-card,.message-form,.message-login-gate,.message-item,.profile-grid>article,.achievement-grid article,.ranking-row,.admin-user,.admin-novel,.admin-section-link,.admin-music,.admin-novels,.book-dialog,.settings-sheet,.novel-upload,.profile-editor,.profile-editor-dialog,.lab-content,.lab-primary-menu,.directory-card,.course-card,.pdf-empty,.pdf-toolbar,.pdf-image-card,.toolbox-preview,.toolbox-controls,.test-metric,.test-analysis,.test-action-panel:not(.phase-wait):not(.phase-ready),.runner-aside,.game-2048,.music-manifesto),
 html[data-glass="liquid"] body.nebula-redesign .novel-library .catalog-window {
   border:1px solid var(--optical-line)!important;
   border-radius:var(--frame-radius)!important;

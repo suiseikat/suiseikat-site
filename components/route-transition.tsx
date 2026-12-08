@@ -13,7 +13,12 @@ export function RouteTransition() {
     previous.current=pathname;
     if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const main=document.querySelector("main");
-    const animation=main?.animate([{opacity:.45,translate:"0 10px"},{opacity:1,translate:"0 0"}],{duration:380,easing:"cubic-bezier(.22,1,.36,1)"});
+    // Moving main temporarily changes the containing block for fixed wallpaper
+    // and dialogs nested inside it.
+    const animation = main?.animate(
+      [{ opacity: .86 }, { opacity: 1 }],
+      { duration: 200, easing: "ease-out" },
+    );
     return ()=>animation?.cancel();
   },[pathname]);
   return null;

@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 const FORMATS = new Set(["epub", "mobi", "azw", "azw3"]);
 // Book files live beside the generated covers so a single volume mount holds both.
-export const bookDirectory = path.join(uploadDirectory, "books");
+const bookDirectory = path.join(uploadDirectory, "books");
 
 export async function GET() {
   // 数据库在某些运行时不可用（例如受限的 dev worker）时返回空列表而不是抛错，
